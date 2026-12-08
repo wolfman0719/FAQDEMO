@@ -1,4 +1,4 @@
-<SCRIPT LANGUAGE="cache" RUNAT="Server">
+﻿<SCRIPT LANGUAGE="cache" RUNAT="Server">
  set companylogourl = "https://www.intersystems.com/wp-content/uploads/assets/intersystems-logo.png"
  set url = "http://"_%request.CgiEnvs("HTTP_HOST")_%request.GetCgiEnv("REQUEST_URI")
  Set DocNo=%request.Get("DocNo")
@@ -7,7 +7,7 @@
  if DocNo'="" {
 	 Set topic = ##Class(KB.Topic).%OpenId(DocNo)
  	if $isobject(topic) {
-	 	 set title=topic.Title
+	 	 set title=..EscapeHTML(topic.Title)
 	 	 set desc = ..EscapeHTML($extract(topic.Description,1,100))  //内容を100文字分だけ抽出
  	}else{
  	}
@@ -15,16 +15,15 @@
 </SCRIPT>
 
 <CSP:PARAMETER name="EXPIRES" value="">
+<!DOCTYPE html>
 <html>
 
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-<meta http-equiv="Pragma" content="no-cache">
-<meta name="GENERATOR" content="IBM HomePage Builder 2001 V5.0.0 for Windows">
 <meta property="og:title" content="#(title)#">
 <meta property="og:type" content="article">
 <meta property="og:image" content="#(companylogourl)#">
-<meta property="og:url" content="#(url)#">
+<meta property="og:url" content="#(..EscapeHTML(url))#">
 <meta property="og:description" content="#(desc)#">
 <style>
 .hljs-wrap {
@@ -34,7 +33,7 @@
 .hljs-wrap code[data-language]::before {
   content: attr(data-language);
   position: absolute;
-  top: 1;
+  top: 1px;
   right: 10px;
   color: #808080;
   display: none;
@@ -60,7 +59,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/styles/panda-syntax-light.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/highlight.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/languages/cos.min.js"></script>
-<script language="JavaScript">
+<script>
 hljs.addPlugin({
   'after:highlightElement': ({ el, result }) => {
     // result の language プロパティが undefined でなければ
@@ -76,13 +75,13 @@ hljs.addPlugin({
   }
 });
 </script>
-<script language=JavaScript>
+<script>
 hljs.highlightAll();
 </script>
 <!-- Specify that this page is PRIVATE -->
 <!--<csp:CLASS PRIVATE=1>-->
 
-<script language="JavaScript">
+<script>
 
 function loadEvent()
 {
@@ -95,8 +94,8 @@ function loadEvent()
 	   var gotoppage=document.getElementById("gotoppage");
    	   gotoppage.style.visibility='hidden';
    }else{
-	   var toplink=document.getElementById("toplink");
-       toplink.style.visibility='visible';
+	   var toplink=document.getElementById("gotoppage");
+	   if (toplink) toplink.style.visibility='visible';
    }   
 }
 
@@ -105,7 +104,7 @@ function loadEvent()
 
 </head>
 
-<BODY bgcolor="#FFFFFF" onload="loadEvent()">
+<BODY style="background-color:#FFFFFF;" onload="loadEvent()">
 
 <script language="cache" method="OnPreHTTP" arguments="" returntype="%Boolean">
 
@@ -259,10 +258,10 @@ if $Get(%session.Data("Access"))="" {
   <DIV class="version"><SPAN class="version">Version #(vrange)#</SPAN></DIV>
 </csp:if>
 <!--Topic Title-->
-<DIV class="title"><IMG class="titleicon" src="./images/others/Question.gif">&nbsp;&nbsp;#(title)#
+<DIV class="title"><IMG class="titleicon" src="./images/others/Question.gif" alt="Q">&nbsp;&nbsp;#(title)#
 </DIV>
 <!--Description-->
-<DIV class="description" border=1>
+<DIV class="description">
   <SCRIPT LANGUAGE="CACHE" runat=server>
   
    set edesc=topic.Description
@@ -280,7 +279,7 @@ if $Get(%session.Data("Access"))="" {
 		 
 		  if reftopic {
 		    if reftopic.Visible {
-		      write "<BR><SPAN class=""refbody""><A href=result.csp?DocNo="_refid(i)_">"_reftitle(i)_"</A></SPAN>"
+		      write "<BR><SPAN class=""refbody""><A href=""result.csp?DocNo="_refid(i)_""">"_reftitle(i)_"</A></SPAN>"
 		    }
       }   
     }
@@ -289,7 +288,7 @@ if $Get(%session.Data("Access"))="" {
 <DIV>
   <SPAN class="refhead">添付ファイル：</SPAN>
   <csp:if condition='fileexists=1'>
-    <SPAN class="refbody"><A href=downloads/#(filename)#>参考資料(zip)</A></SPAN>
+    <SPAN class="refbody"><A href="downloads/#(filename)#">参考資料(zip)</A></SPAN>
   <csp:else>
   </csp:if>
 </DIV>
@@ -300,23 +299,20 @@ if $Get(%session.Data("Access"))="" {
 <DIV>
   <HR>
 </DIV>
-<P>
-<DIV class=enquete>
+<DIV class="enquete">
   <SPAN class="enqhead">アンケートにご協力をお願いします</SPAN><BR>
   <SPAN class="enq">このトピックは参考になりましたか？</SPAN>
-  <input type="image" src="./images/button/Yes1.gif" onmousedown="this.src='./images/button/Yes2.gif'" onmouseout="this.src='./images/button/Yes1.gif'" onclick=#call(..Enquete('Y'))#>
-  <input type="image" src="./images/button/No1.gif" onmousedown="this.src='./images/button/No2.gif'" onmouseout="this.src='./images/button/No1.gif'" onclick=#call(..Enquete('N'))#>
+  <input type="image" src="./images/button/Yes1.gif" onmousedown="this.src='./images/button/Yes2.gif'" onmouseout="this.src='./images/button/Yes1.gif'" onclick="#call(..Enquete('Y'))#" alt="はい">
+  <input type="image" src="./images/button/No1.gif" onmousedown="this.src='./images/button/No2.gif'" onmouseout="this.src='./images/button/No1.gif'" onclick="#call(..Enquete('N'))#" alt="いいえ">
 </DIV>
 <DIV class="mailto">
-  <SPAN class="mail"><A href="mailto:jpnsup@intersystems.com?subject=Question>>>FAQ #(TopicID)#"><IMG src="./images/button/mail01-y.gif" border=0> このトピックに関するお問い合わせ</A></SPAN>
+  <SPAN class="mail"><A href="mailto:jpnsup@intersystems.com?subject=Question%3E%3E%3EFAQ%20#(TopicID)#"><IMG src="./images/button/mail01-y.gif" alt="" style="border:0;"> このトピックに関するお問い合わせ</A></SPAN>
 </DIV>
-</P>
-<DIV class="gotoppage" align="center">
+<DIV class="gotoppage" style="text-align:center;">
   <A href="FAQ.FAQApp.cls" id="gotoppage"> FAQトップに戻る</A>
 </DIV>
-</P>
-<DIV class="closebtn" align="center">
-  <Input type="image" id="closebtn" src="./images/button/tojiru1.gif" border="0" onclick="window.close()" style="visibility:hidden;"><br>
+<DIV class="closebtn" style="text-align:center;">
+  <Input type="image" id="closebtn" src="./images/button/tojiru1.gif" alt="閉じる" onclick="window.close()" style="visibility:hidden; border:0;"><br>
 </DIV>
 
 <script language="Cache" method="Enquete" arguments="ans:%String">
