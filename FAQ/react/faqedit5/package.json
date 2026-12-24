@@ -16,7 +16,7 @@
     "axios": "^1.20.0",
     "bootstrap": "^5.3.8",
     "bootstrap-icons": "^1.13.1",
-    "ckeditor5": "^49.0.0",
+    "ckeditor5": "^49.3.2",
     "error-message": "^1.0.13",
     "highlight.js": "^11.10.0",
     "materialize-css": "^1.0.0",
